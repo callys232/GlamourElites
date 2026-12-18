@@ -35,44 +35,6 @@ body {
 ::-webkit-scrollbar-thumb { background: #3d1a5e; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
 
-/* ── Typewriter ── */
-.typewriter {
-  overflow: hidden;
-  border-right: 0.12em solid var(--gold);
-  white-space: nowrap;
-  animation: typing 3s steps(30, end), blink-caret 0.75s step-end infinite;
-}
-
-@keyframes typing {
-  from { width: 0 }
-  to   { width: 100% }
-}
-
-@keyframes blink-caret {
-  from, to { border-color: transparent }
-  50%      { border-color: var(--gold) }
-}
-
-/* ── Fade / Slide ── */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(40px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideIn {
-  from { opacity: 0; transform: translateX(-12px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-.animate-fadeIn  { animation: fadeIn  0.5s ease-out forwards; }
-.animate-slideUp { animation: slideUp 0.5s ease-out forwards; }
-.animate-slideIn { animation: slideIn 0.5s ease-out forwards; }
-
 /* ── Particles ── */
 @keyframes float-particle {
   0%   { transform: translateY(0)    translateX(0);    opacity: 0.08; }
@@ -83,13 +45,6 @@ body {
 @keyframes pulse-glow {
   0%, 100% { opacity: 0.08; transform: scale(1); }
   50%       { opacity: 0.22; transform: scale(1.15); }
-}
-
-@keyframes drift {
-  0%   { transform: translateY(0)    rotate(0deg); }
-  33%  { transform: translateY(-8px)  rotate(2deg); }
-  66%  { transform: translateY(4px)   rotate(-1deg); }
-  100% { transform: translateY(0)    rotate(0deg); }
 }
 
 @keyframes shimmer {
@@ -142,13 +97,132 @@ body {
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* ── Active link dot ── */
-.nav-active::after {
-  content: '';
-  display: block;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--gold);
-  margin: 3px auto 0;
+/* Keep #anchor targets clear of the fixed 60px navbar. In the base layer so scroll-mt-* utilities can override it. */
+@layer base {
+  [id] {
+    scroll-margin-top: 72px;
+  }
+}
+
+/* ───────────────────────── Design system ─────────────────────────
+   Shared building blocks so buttons and headings look the same everywhere.
+   They live in the components layer, so Tailwind utilities on the same
+   element (e.g. px-8, w-full) still override them. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px; /* comfortable touch target */
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+      transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  /* Solid gold with near-black text: ~10:1 contrast, unlike the old purple→gold gradient. */
+  .btn-primary {
+    background: var(--gold);
+    color: #140b00;
+    box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.45);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #e2c158;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -8px rgba(212, 175, 55, 0.6);
+  }
+
+  .btn-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .btn-whatsapp {
+    background: #25d366;
+    color: #04210f;
+  }
+  .btn-whatsapp:hover:not(:disabled) { background: #3ee07a; }
+
+  /* Small uppercase label above section titles. */
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Selectable chip (service cards, days, time slots, filters). */
+  .chip {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 0.75rem;
+    min-height: 44px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .chip:hover:not(:disabled) { border-color: rgba(212, 175, 55, 0.5); }
+  .chip[aria-pressed='true'],
+  .chip[aria-checked='true'] {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #140b00;
+  }
+  .chip:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Phones: a horizontal swipe row with the next card peeking in. md+: a normal 3-column grid.
+     Must sit inside a container with 1.25rem (px-5) side padding — it bleeds to the screen edges. */
+  .rail {
+    display: flex;
+    gap: 0.875rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    margin-inline: -1.25rem;
+    padding: 0.75rem 1.25rem 1rem;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { flex: 0 0 82%; scroll-snap-align: start; }
+  @media (min-width: 768px) {
+    .rail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      overflow: visible;
+      margin-inline: 0;
+      padding: 0;
+    }
+  }
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it).
+   In the base layer so utilities like outline-none can still opt out. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+}
+
+/* Honour the OS "reduce motion" setting for CSS animations; framer-motion is handled by <MotionConfig>. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

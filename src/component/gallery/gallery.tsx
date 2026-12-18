@@ -1,24 +1,33 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { getGalleryImages } from '../../lib/getGalleryImage'
+import { GALLERY_IMAGES } from '../../lib/galleryImages'
+import { useLanguage } from '../../lib/languageContext'
+import { imageText, useSiteImages } from '../../lib/siteImages'
 
 export default function MosaicGallery() {
-  const images = getGalleryImages()
+  const { t, lang } = useLanguage()
+  const uploaded = useSiteImages('portfolio')
+  const images = uploaded.length
+    ? uploaded.map(img => {
+        const text = imageText(img, lang)
+        return { img: img.url, name: text.title, description: text.description }
+      })
+    : GALLERY_IMAGES.map((img, i) => ({ img, ...t.galleryPage.mosaic[i] }))
   const [active, setActive] = useState<number | null>(null)
 
   return (
     <section className="bg-[#0b0615] text-white py-16">
       <div className="max-w-7xl mx-auto px-5">
         <header className="text-center mb-10">
-          <p className="text-[10px] tracking-[0.35em] uppercase text-[#d4af37] mb-2">Our Portfolio</p>
-          <h2 className="text-3xl md:text-5xl font-extrabold font-serif">Mosaic Gallery</h2>
-          <p className="mt-2 text-gray-400 text-sm">A curated showcase of our finest work.</p>
+          <p className="eyebrow mb-2">{t.galleryPage.mosaicEyebrow}</p>
+          <h2 className="text-3xl md:text-5xl font-extrabold font-serif">{t.galleryPage.mosaicTitle}</h2>
+          <p className="mt-2 text-gray-400 text-sm">{t.galleryPage.mosaicSubtitle}</p>
         </header>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 auto-rows-[180px] md:auto-rows-[240px]">
           {images.map((item, idx) => (
             <motion.div
-              key={idx}
+              key={item.img}
               initial={{ opacity: 0, scale: 0.96 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
@@ -35,7 +44,8 @@ export default function MosaicGallery() {
             >
               <img
                 src={item.img}
-                alt={item.name}
+                alt={item.name || t.galleryPage.mosaicTitle}
+                loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className={`absolute inset-0 flex flex-col justify-end p-4

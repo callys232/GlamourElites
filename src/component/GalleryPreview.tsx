@@ -1,23 +1,32 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import ParticleBg from './ParticleBg'
+import { useLanguage } from '../lib/languageContext'
+import { imageText, useSiteImages } from '../lib/siteImages'
 
-const items = [
-  { img: '/makeup.png',    label: 'Makeup Artistry',   tag: 'Editorial',  color: '#ec4899' },
-  { img: '/braiding.png',  label: 'Knotless Braiding',  tag: 'Protective', color: '#d4af37' },
-  { img: '/sewin.png',     label: 'Sew-in Extensions',  tag: 'Luxury',     color: '#a855f7' },
-  { img: '/barbering.png', label: 'Precision Barbering', tag: 'Sharp',      color: '#3b82f6' },
-  { img: '/makeup.png',    label: 'Bridal Glam',        tag: 'Wedding',    color: '#f472b6' },
-  { img: '/braiding.png',  label: 'Box Braids',         tag: 'Classic',    color: '#fbbf24' },
+const ITEM_STYLE = [
+  { img: '/makeup.png',    color: '#ec4899' },
+  { img: '/braiding.png',  color: '#d4af37' },
+  { img: '/sewin.png',     color: '#a855f7' },
+  { img: '/barbering.png', color: '#3b82f6' },
+  { img: '/makeup.png',    color: '#f472b6' },
+  { img: '/braiding.png',  color: '#fbbf24' },
 ]
+/** The home page shows the first few portfolio photos; the gallery page shows them all. */
+const MAX_ITEMS = ITEM_STYLE.length
 
 export default function GalleryPreview() {
   const [lightbox, setLightbox] = useState<number | null>(null)
+  const { t, lang } = useLanguage()
+  const uploaded = useSiteImages('portfolio')
+  const items = uploaded.length
+    ? uploaded.slice(0, MAX_ITEMS).map((img, i) => ({ img: img.url, color: ITEM_STYLE[i].color, label: imageText(img, lang).title, tag: '' }))
+    : ITEM_STYLE.map((s, i) => ({ ...s, ...t.galleryPreview.items[i] }))
+  const count = items.length
 
   const close = useCallback(() => setLightbox(null), [])
-  const prev  = useCallback(() => setLightbox(i => (i === null ? null : (i - 1 + items.length) % items.length)), [])
-  const next  = useCallback(() => setLightbox(i => (i === null ? null : (i + 1) % items.length)), [])
+  const prev  = useCallback(() => setLightbox(i => (i === null ? null : (i - 1 + count) % count)), [count])
+  const next  = useCallback(() => setLightbox(i => (i === null ? null : (i + 1) % count)), [count])
 
   useEffect(() => {
     if (lightbox === null) return
@@ -31,9 +40,8 @@ export default function GalleryPreview() {
   }, [lightbox, close, prev, next])
 
   return (
-    <section className="py-24 bg-[#0b0615] relative overflow-hidden">
+    <section className="py-16 md:py-24 bg-[#0b0615] relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#4c1d95,transparent_65%)] opacity-25" />
-      <ParticleBg opacity={0.4} />
 
       <div className="relative max-w-7xl mx-auto px-5">
 
@@ -45,12 +53,12 @@ export default function GalleryPreview() {
           transition={{ duration: 0.5 }}
           className="text-center mb-14"
         >
-          <p className="text-[10px] tracking-[0.4em] uppercase text-[#d4af37] mb-3">Portfolio</p>
+          <p className="eyebrow mb-3">{t.galleryPreview.eyebrow}</p>
           <h2 className="text-3xl md:text-5xl font-extrabold font-serif">
-            Our <span className="shimmer-text">Finest Work</span>
+            {t.galleryPreview.titleBefore} <span className="shimmer-text">{t.galleryPreview.titleAccent}</span>
           </h2>
           <p className="text-gray-400 mt-4 text-sm max-w-md mx-auto leading-relaxed">
-            Every image tells a story of transformation. Click any piece to explore the details.
+            {t.galleryPreview.subtitle}
           </p>
         </motion.div>
 
@@ -73,7 +81,8 @@ export default function GalleryPreview() {
             >
               <img
                 src={item.img}
-                alt={item.label}
+                alt={item.label || t.galleryPreview.titleAccent}
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
 
@@ -88,12 +97,12 @@ export default function GalleryPreview() {
 
               {/* Labels — always show on mobile, hover on desktop */}
               <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
-                <span
-                  className="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase mb-1.5"
+                {item.tag && <span
+                  className="inline-block px-2 py-0.5 rounded-full text-xs font-bold tracking-widest uppercase mb-1.5"
                   style={{ backgroundColor: `${item.color}25`, color: item.color, border: `1px solid ${item.color}40` }}
                 >
                   {item.tag}
-                </span>
+                </span>}
                 <p className="text-white text-xs font-semibold leading-tight">{item.label}</p>
               </div>
 
@@ -127,7 +136,7 @@ export default function GalleryPreview() {
               hover:bg-white/8 hover:border-white/35 hover:-translate-y-1 hover:shadow-xl
               active:scale-95 transition-all duration-300"
           >
-            View Full Gallery
+            {t.galleryPreview.cta}
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
@@ -137,14 +146,14 @@ export default function GalleryPreview() {
 
       {/* Lightbox modal */}
       <AnimatePresence>
-        {lightbox !== null && (
+        {lightbox !== null && lightbox < count && (
           <motion.div
             key="lightbox-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[10000] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
             onClick={close}
           >
             {/* Close */}
@@ -155,7 +164,7 @@ export default function GalleryPreview() {
               onClick={close}
               className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 border border-white/20
                 flex items-center justify-center text-white hover:bg-white/20 transition-all duration-200 z-10"
-              aria-label="Close"
+              aria-label={t.common.close}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -170,7 +179,7 @@ export default function GalleryPreview() {
               onClick={e => { e.stopPropagation(); prev() }}
               className="absolute left-4 md:left-8 w-11 h-11 rounded-full bg-white/10 border border-white/20
                 flex items-center justify-center text-white hover:bg-white/20 transition-all duration-200 z-10"
-              aria-label="Previous"
+              aria-label={t.common.previous}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -189,12 +198,12 @@ export default function GalleryPreview() {
             >
               <img
                 src={items[lightbox].img}
-                alt={items[lightbox].label}
+                alt={items[lightbox].label || t.galleryPreview.titleAccent}
                 className="w-full max-h-[80vh] object-cover"
               />
               <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-black/80 to-transparent">
-                <span
-                  className="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase mb-2"
+                {items[lightbox].tag && <span
+                  className="inline-block px-2.5 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-2"
                   style={{
                     backgroundColor: `${items[lightbox].color}25`,
                     color: items[lightbox].color,
@@ -202,7 +211,7 @@ export default function GalleryPreview() {
                   }}
                 >
                   {items[lightbox].tag}
-                </span>
+                </span>}
                 <p className="text-white font-bold text-lg font-serif">{items[lightbox].label}</p>
                 <p className="text-xs text-gray-400 mt-1">{lightbox + 1} / {items.length}</p>
               </div>
@@ -216,7 +225,7 @@ export default function GalleryPreview() {
               onClick={e => { e.stopPropagation(); next() }}
               className="absolute right-4 md:right-8 w-11 h-11 rounded-full bg-white/10 border border-white/20
                 flex items-center justify-center text-white hover:bg-white/20 transition-all duration-200 z-10"
-              aria-label="Next"
+              aria-label={t.common.next}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />

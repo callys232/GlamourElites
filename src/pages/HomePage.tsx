@@ -1,33 +1,29 @@
 import Hero from '../component/Hero'
-import Stats from '../component/Stats'
-import AboutSection from '../component/AboutSection'
 import ServicesSection from '../component/services'
+import Pricing from '../component/Pricing'
 import HowItWorks from '../component/HowItWorks'
 import GalleryPreview from '../component/GalleryPreview'
 import Testimonials from '../component/Testimonials'
-import Pricing from '../component/Pricing'
+import AboutSection from '../component/AboutSection'
 import FAQ from '../component/FAQ'
-import InstagramFeed from '../component/InstagramFeed'
-import Newsletter from '../component/Newsletter'
-import AffiliateShopSection from '../component/marketSect'
 import LocationHours from '../component/LocationHours'
 import CTASection from '../component/CTASection'
 
+/**
+ * Ordered by what a visitor needs to decide: what we do → what it costs → how booking works
+ * → proof (work, reviews) → who we are → answers → where/when → book.
+ */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <Stats />
-      <AboutSection />
       <ServicesSection />
+      <Pricing />
       <HowItWorks />
       <GalleryPreview />
       <Testimonials />
-      <Pricing />
+      <AboutSection />
       <FAQ />
-      <InstagramFeed />
-      <Newsletter />
-      <AffiliateShopSection serviceId="makeup" title="Shop Our Picks" />
       <LocationHours />
       <CTASection />
     </>

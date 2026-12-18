@@ -1,58 +1,23 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import ParticleBg from './ParticleBg'
+import { useLanguage } from '../lib/languageContext'
 
-const steps = [
-  {
-    number: '01',
-    icon: '◈',
-    title: 'Choose Your Service',
-    short: 'Pick your vibe',
-    desc: 'Browse our full menu of luxury services — from bridal makeup to precision barbering. Not sure? Our team helps you find the perfect fit.',
-    color: '#d4af37',
-    action: 'Browse Services',
-    href: '/services',
-  },
-  {
-    number: '02',
-    icon: '✦',
-    title: 'Book Your Slot',
-    short: 'Reserve your time',
-    desc: 'Fill out a quick booking form online or tap straight into WhatsApp for instant conversation. We make reservations effortless.',
-    color: '#a855f7',
-    action: 'Book Now',
-    href: '/book',
-  },
-  {
-    number: '03',
-    icon: '❋',
-    title: 'Get Confirmed',
-    short: 'We\'ll reach out',
-    desc: 'Receive instant WhatsApp confirmation + an email receipt. We\'ll remind you the day before so you\'re never caught off guard.',
-    color: '#ec4899',
-    action: null,
-    href: null,
-  },
-  {
-    number: '04',
-    icon: '◉',
-    title: 'Arrive & Transform',
-    short: 'The magic happens',
-    desc: 'Walk in, sit back, and let our artisans do the rest. Walk out as the most powerful version of yourself — every single time.',
-    color: '#3b82f6',
-    action: null,
-    href: null,
-  },
+const STEP_STYLE = [
+  { number: '01', icon: '◈', color: '#d4af37', href: '/services' },
+  { number: '02', icon: '✦', color: '#a855f7', href: '/book' },
+  { number: '03', icon: '❋', color: '#ec4899', href: null },
+  { number: '04', icon: '◉', color: '#3b82f6', href: null },
 ]
 
 export default function HowItWorks() {
   const [active, setActive] = useState<number | null>(null)
+  const { t } = useLanguage()
+  const steps = STEP_STYLE.map((s, i) => ({ ...s, ...t.howItWorks.steps[i] }))
 
   return (
-    <section className="py-24 bg-[#0c0000] relative overflow-hidden">
+    <section className="py-16 md:py-24 bg-[#0c0000] relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#1a0b2e,transparent_70%)] opacity-60" />
-      <ParticleBg opacity={0.35} />
 
       <div className="relative max-w-6xl mx-auto px-5">
 
@@ -64,12 +29,12 @@ export default function HowItWorks() {
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <p className="text-[10px] tracking-[0.4em] uppercase text-[#d4af37] mb-3">The Experience</p>
+          <p className="eyebrow mb-3">{t.howItWorks.eyebrow}</p>
           <h2 className="text-3xl md:text-5xl font-extrabold font-serif">
-            How It <span className="shimmer-text">Works</span>
+            {t.howItWorks.titleBefore} <span className="shimmer-text">{t.howItWorks.titleAccent}</span>
           </h2>
           <p className="text-gray-400 mt-4 text-sm max-w-md mx-auto">
-            Four simple steps stand between you and your most elevated look yet.
+            {t.howItWorks.subtitle}
           </p>
         </motion.div>
 
@@ -111,7 +76,7 @@ export default function HowItWorks() {
                     }}
                   >
                     <span className="text-xl font-bold" style={{ color: step.color }}>{step.icon}</span>
-                    <span className="text-[10px] font-bold text-gray-500 tracking-wider mt-0.5">{step.number}</span>
+                    <span className="text-xs font-bold text-gray-400 tracking-wider mt-0.5">{step.number}</span>
                   </motion.div>
 
                   {/* Content card */}
@@ -146,7 +111,7 @@ export default function HowItWorks() {
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="text-gray-500 text-xs flex-1"
+                          className="text-gray-400 text-xs flex-1"
                         >
                           {step.short}
                         </motion.p>
@@ -161,7 +126,7 @@ export default function HowItWorks() {
                       >
                         <Link
                           to={step.href}
-                          className="inline-block px-4 py-1.5 rounded-lg text-[10px] font-bold tracking-wide
+                          className="inline-flex items-center min-h-11 px-4 rounded-lg text-sm font-bold tracking-wide
                             transition-all duration-200 active:scale-95"
                           style={{
                             backgroundColor: `${step.color}20`,
@@ -203,7 +168,7 @@ export default function HowItWorks() {
                   style={{ borderColor: `${step.color}50`, backgroundColor: `${step.color}12` }}
                 >
                   <span style={{ color: step.color }} className="text-base">{step.icon}</span>
-                  <span className="text-[9px] text-gray-500 font-bold">{step.number}</span>
+                  <span className="text-xs text-gray-400 font-bold">{step.number}</span>
                 </div>
 
                 {/* Card */}
@@ -214,7 +179,7 @@ export default function HowItWorks() {
                   {step.href && (
                     <Link
                       to={step.href}
-                      className="inline-block mt-3 px-3 py-1.5 rounded-lg text-[10px] font-bold"
+                      className="inline-flex items-center min-h-11 mt-3 px-4 rounded-lg text-sm font-bold"
                       style={{
                         backgroundColor: `${step.color}18`,
                         color: step.color,
@@ -241,12 +206,12 @@ export default function HowItWorks() {
           <Link
             to="/book"
             className="btn-glow inline-flex items-center gap-2 px-8 py-3.5 rounded-xl
-              bg-gradient-to-r from-purple-600 via-purple-700 to-[#d4af37]
-              text-black font-bold text-sm shadow-xl shadow-purple-500/20
-              hover:shadow-2xl hover:shadow-purple-500/30 hover:-translate-y-1
+              btn-primary
+              text-black font-bold text-sm shadow-xl
+              hover:shadow-2xl hover:-translate-y-1
               active:scale-95 transition-all duration-300"
           >
-            Start Your Journey →
+            {t.howItWorks.cta}
           </Link>
         </motion.div>
 

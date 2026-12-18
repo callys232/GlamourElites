@@ -22,7 +22,7 @@ export type AffiliateProduct = {
   price?: string;
   image: string;
   rating?: number;
-  platform: "amazon" | "aliexpress" | "etsy" | "other";
+  platform: "trendyol" | "hepsiburada" | "amazon" | "aliexpress" | "etsy" | "other";
   affiliateUrl: string;
   tag?: string;
 };

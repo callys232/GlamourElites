@@ -1,57 +1,18 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import ParticleBg from './ParticleBg'
+import { buildWhatsAppUrl } from '../lib/config'
+import { useLanguage } from '../lib/languageContext'
 
-const faqs = [
-  {
-    q: 'How do I book an appointment?',
-    a: 'You can book directly through our Book page — fill in your details and hit confirm. We\'ll reach out via WhatsApp within minutes to lock in your slot. It takes less than 2 minutes.',
-    color: '#d4af37',
-  },
-  {
-    q: 'What services do you specialise in?',
-    a: 'We offer five signature services: Makeup Artistry, Knotless Braiding, Dreadlocks, Wig Installation & Barbering, and Custom Sew-in Extensions. Each service is performed by dedicated specialists.',
-    color: '#a855f7',
-  },
-  {
-    q: 'Do you offer home or on-site visits?',
-    a: 'Yes! Our Haute package includes in-home or on-site visits for clients who prefer a fully private experience. This is perfect for weddings, photoshoots, and VIP events.',
-    color: '#ec4899',
-  },
-  {
-    q: 'What should I do to prepare for my appointment?',
-    a: 'Arrive with clean, dry hair (unless otherwise specified). Bring any inspiration photos you have. If it\'s a makeup session, come with a clean, moisturised face. We\'ll handle everything else.',
-    color: '#3b82f6',
-  },
-  {
-    q: 'How long do sessions typically take?',
-    a: 'Session length depends on the service: Makeup typically takes 1–2 hours, braiding 3–6 hours, sew-in 2–4 hours, dreadlocks 2–5 hours, and barbering 45–90 minutes. Your confirmation will include an estimated duration.',
-    color: '#10b981',
-  },
-  {
-    q: 'What payment methods do you accept?',
-    a: 'We accept bank transfers, cash, and all major mobile payment apps (OPay, PalmPay, Flutterwave). Full payment is due at time of service. Deposits may be required for large-scale bookings.',
-    color: '#f59e0b',
-  },
-  {
-    q: 'Do you cater for bridal parties and events?',
-    a: 'Absolutely. Bridal party bookings are our specialty. We can accommodate full parties at our studio or travel to your venue. Contact us early — bridal slots fill up months in advance.',
-    color: '#ec4899',
-  },
-  {
-    q: 'What is your cancellation policy?',
-    a: 'We ask for at least 24 hours notice for cancellations. Late cancellations may incur a rebooking fee. We understand emergencies happen — just reach out on WhatsApp and we\'ll always work something out.',
-    color: '#a855f7',
-  },
-]
+const FAQ_COLORS = ['#d4af37', '#a855f7', '#ec4899', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#a855f7']
 
 export default function FAQ() {
   const [open, setOpen] = useState<number | null>(0)
+  const { t } = useLanguage()
+  const faqs = t.faq.items.map((item, i) => ({ ...item, color: FAQ_COLORS[i % FAQ_COLORS.length] }))
 
   return (
-    <section className="py-24 bg-[#0b0615] relative overflow-hidden">
+    <section className="py-16 md:py-24 bg-[#0b0615] relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,#4c1d95,transparent_65%)] opacity-20" />
-      <ParticleBg opacity={0.3} />
 
       <div className="relative max-w-3xl mx-auto px-5">
 
@@ -63,12 +24,12 @@ export default function FAQ() {
           transition={{ duration: 0.5 }}
           className="text-center mb-14"
         >
-          <p className="text-[10px] tracking-[0.4em] uppercase text-[#d4af37] mb-3">Got Questions?</p>
+          <p className="eyebrow mb-3">{t.faq.eyebrow}</p>
           <h2 className="text-3xl md:text-5xl font-extrabold font-serif">
-            Frequently Asked <span className="shimmer-text">Questions</span>
+            {t.faq.titleBefore} <span className="shimmer-text">{t.faq.titleAccent}</span>
           </h2>
           <p className="text-gray-400 mt-4 text-sm max-w-sm mx-auto">
-            Everything you need to know before your first visit — and beyond.
+            {t.faq.subtitle}
           </p>
         </motion.div>
 
@@ -95,6 +56,7 @@ export default function FAQ() {
                   {/* Question row */}
                   <button
                     onClick={() => setOpen(isOpen ? null : i)}
+                    aria-expanded={isOpen}
                     className="w-full flex items-start gap-4 p-5 text-left
                       hover:bg-white/[0.02] transition-colors duration-200 group"
                   >
@@ -156,24 +118,23 @@ export default function FAQ() {
         </div>
 
         {/* Bottom note */}
-        <motion.p
+        <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ delay: 0.6 }}
-          className="text-center text-xs text-gray-500 mt-10"
+          transition={{ delay: 0.3 }}
+          className="mt-10 flex flex-col items-center gap-3 text-center"
         >
-          Still have questions?{' '}
+          <p className="text-sm text-gray-400">{t.faq.stillBefore} {t.faq.stillAfter}</p>
           <a
-            href="https://wa.me/2348000000000"
+            href={buildWhatsAppUrl(t.whatsappMsg.question)}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#d4af37] hover:underline"
+            className="btn btn-whatsapp w-full sm:w-auto"
           >
-            Chat with us on WhatsApp
+            {t.faq.stillLink}
           </a>
-          {' '}— we reply instantly.
-        </motion.p>
+        </motion.div>
 
       </div>
     </section>

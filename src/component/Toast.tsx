@@ -1,12 +1,7 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { ReactNode } from 'react'
-
-type ToastType = 'success' | 'error' | 'info'
-type Toast = { id: number; message: string; type: ToastType }
-type Ctx = { toast: (message: string, type?: ToastType) => void }
-
-const ToastContext = createContext<Ctx>({ toast: () => {} })
+import { ToastContext, type Toast, type ToastType } from './useToast'
 
 let _id = 0
 
@@ -29,7 +24,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-5 right-4 left-4 sm:left-auto sm:w-80 z-[9999] flex flex-col gap-2 pointer-events-none">
+      <div className="fixed bottom-24 md:bottom-5 right-4 left-4 sm:left-auto sm:w-80 z-[10002] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
           {toasts.map(t => (
             <motion.div
@@ -49,5 +44,3 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     </ToastContext.Provider>
   )
 }
-
-export const useToast = () => useContext(ToastContext)

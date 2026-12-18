@@ -1,83 +1,34 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { packagePrice, type PackageId } from '../lib/bookingSlots'
+import { useLanguage } from '../lib/languageContext'
 import BookingModal from './BookingModal'
-import ParticleBg from './ParticleBg'
 
-const plans = [
-  {
-    name: 'Atelier',
-    subtitle: 'The Art of First Impressions',
-    price: '₺4.850',
-    usd: '$150',
-    color: '#a855f7',
-    badge: null,
-    icon: '✦',
-    features: [
-      { text: '1 Signature Service Session',   icon: '◈' },
-      { text: 'Personal Style Consultation',    icon: '◈' },
-      { text: 'Premium Product Application',    icon: '◈' },
-      { text: 'WhatsApp Aftercare Support',     icon: '◈' },
-      { text: 'Digital Look Preview',           icon: '◈' },
-    ],
-    cta: 'Reserve Atelier',
-    highlight: false,
-    service: 'Atelier Package',
-  },
-  {
-    name: 'Prestige',
-    subtitle: 'For Those Who Demand Excellence',
-    price: '₺9.500',
-    usd: '$295',
-    color: '#d4af37',
-    badge: 'Most Requested',
-    icon: '✦✦',
-    features: [
-      { text: '2 Luxury Service Sessions',        icon: '◈' },
-      { text: 'Full VIP Consultation',             icon: '◈' },
-      { text: 'Couture-Level Finish',              icon: '◈' },
-      { text: 'Priority Scheduling',               icon: '◈' },
-      { text: 'Exclusive Aftercare Regimen',       icon: '◈' },
-      { text: 'High-Res Photo Session',            icon: '◈' },
-    ],
-    cta: 'Reserve Prestige',
-    highlight: true,
-    service: 'Prestige Package',
-  },
-  {
-    name: 'Haute',
-    subtitle: 'The Pinnacle of Luxury',
-    price: '₺16.500',
-    usd: '$510',
-    color: '#ec4899',
-    badge: 'Signature',
-    icon: '✦✦✦',
-    features: [
-      { text: 'Unlimited Sessions (Monthly)',    icon: '◈' },
-      { text: 'White-Glove VIP Concierge',       icon: '◈' },
-      { text: 'Bespoke Signature Artistry',      icon: '◈' },
-      { text: 'In-Studio or Home Visit',         icon: '◈' },
-      { text: '24/7 Dedicated Line',             icon: '◈' },
-      { text: 'Luxury Product Kit Included',     icon: '◈' },
-      { text: 'Editorial Photography',           icon: '◈' },
-    ],
-    cta: 'Reserve Haute',
-    highlight: false,
-    service: 'Haute Package',
-  },
+const PLAN_STYLE: { id: PackageId; color: string; icon: string; highlight: boolean }[] = [
+  { id: 'atelier',  color: '#a855f7', icon: '✦',   highlight: false },
+  { id: 'prestige', color: '#d4af37', icon: '✦✦',  highlight: true },
+  { id: 'haute',    color: '#ec4899', icon: '✦✦✦', highlight: false },
 ]
 
 export default function Pricing() {
+  const { t } = useLanguage()
   const [modalOpen, setModalOpen] = useState(false)
-  const [selected,  setSelected]  = useState<string | null>(null)
+  const [selected,  setSelected]  = useState<PackageId | null>(null)
 
-  const open = (service: string) => { setSelected(service); setModalOpen(true) }
+  const open = (id: PackageId) => { setSelected(id); setModalOpen(true) }
+
+  const plans = PLAN_STYLE.map(p => ({
+    ...p,
+    ...t.packages[p.id],
+    ...packagePrice(p.id),
+    features: t.packages[p.id].features.map(text => ({ text, icon: '◈' })),
+  }))
 
   return (
-    <section id="pricing" className="py-24 bg-[#0b0615] relative overflow-hidden">
+    <section id="pricing" className="py-16 md:py-24 bg-[#0b0615] relative overflow-hidden">
       {/* Backgrounds */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,#4c1d95,transparent_60%)] opacity-30" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,#1a0b2e,transparent_55%)] opacity-60" />
-      <ParticleBg opacity={0.35} />
 
       <div className="relative max-w-6xl mx-auto px-5">
 
@@ -87,30 +38,30 @@ export default function Pricing() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          className="text-center mb-8 md:mb-16"
         >
-          <p className="text-[10px] tracking-[0.4em] uppercase text-[#d4af37] mb-3">Investment in Excellence</p>
+          <p className="eyebrow mb-3">{t.pricing.eyebrow}</p>
           <h2 className="text-4xl md:text-6xl font-extrabold font-serif leading-tight">
-            Pricing &amp;{' '}
-            <span className="shimmer-text">Packages</span>
+            {t.pricing.titleBefore}{' '}
+            <span className="shimmer-text">{t.pricing.titleAccent}</span>
           </h2>
           <p className="text-gray-400 mt-4 text-sm max-w-md mx-auto leading-relaxed">
-            Every tier is an investment in yourself. Prices in Turkish Lira — no hidden fees, ever.
+            {t.pricing.subtitle}
           </p>
 
           {/* Currency note */}
           <div className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full
-            bg-white/4 border border-white/8 text-[10px] text-gray-400 tracking-wider">
+            bg-white/4 border border-white/8 text-xs text-gray-400 tracking-wider">
             <span className="text-[#d4af37]">₺</span>
-            Turkish Lira · USD equivalent shown
+            {t.pricing.currency}
           </div>
         </motion.div>
 
         {/* Cards */}
-        <div className="grid md:grid-cols-3 gap-5 items-end">
+        <div className="rail md:items-end">
           {plans.map((plan, i) => (
             <motion.div
-              key={plan.name}
+              key={plan.id}
               initial={{ opacity: 0, y: 36 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -151,7 +102,7 @@ export default function Pricing() {
                 {/* Badge */}
                 {plan.badge && (
                   <div
-                    className={`self-start mb-5 px-3.5 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase
+                    className={`self-start mb-5 px-3.5 py-1 rounded-full text-xs font-bold tracking-widest uppercase
                       ${plan.highlight
                         ? 'bg-[#d4af37] text-black shadow-lg shadow-yellow-500/25'
                         : 'border text-white/80'
@@ -178,7 +129,7 @@ export default function Pricing() {
                 <h3 className="text-2xl md:text-3xl font-extrabold font-serif text-white leading-none">
                   {plan.name}
                 </h3>
-                <p className="text-xs text-gray-500 mt-1.5 italic leading-relaxed">{plan.subtitle}</p>
+                <p className="text-xs text-gray-400 mt-1.5 italic leading-relaxed">{plan.subtitle}</p>
 
                 {/* Price */}
                 <div className="mt-6 mb-1 flex items-end gap-2">
@@ -187,9 +138,9 @@ export default function Pricing() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs text-gray-500">≈ {plan.usd} USD</span>
+                  <span className="text-xs text-gray-400">≈ {plan.usd} USD</span>
                   <span className="text-gray-700 text-xs">·</span>
-                  <span className="text-xs text-gray-500">per session</span>
+                  <span className="text-xs text-gray-400">{plan.per}</span>
                 </div>
 
                 {/* Divider */}
@@ -203,7 +154,7 @@ export default function Pricing() {
                   {plan.features.map(f => (
                     <li key={f.text} className="flex items-start gap-3 text-sm">
                       <span
-                        className="mt-0.5 shrink-0 text-[10px] leading-none font-bold"
+                        className="mt-0.5 shrink-0 text-xs leading-none font-bold"
                         style={{ color: plan.color }}
                       >
                         {f.icon}
@@ -215,7 +166,7 @@ export default function Pricing() {
 
                 {/* CTA */}
                 <button
-                  onClick={() => open(plan.service)}
+                  onClick={() => open(plan.id)}
                   className={`w-full py-3.5 rounded-2xl font-bold text-sm tracking-wide
                     transition-all duration-300 active:scale-95 group/btn relative overflow-hidden
                     ${plan.highlight
@@ -248,16 +199,16 @@ export default function Pricing() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.5 }}
-          className="text-center text-[10px] text-gray-600 mt-10 tracking-wider"
+          className="text-center text-xs text-gray-400 mt-6 md:mt-10 tracking-wider"
         >
-          All packages include a private consultation. Custom quotes available for events &amp; weddings.
+          {t.pricing.note}
         </motion.p>
       </div>
 
       <BookingModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        service={selected ? { name: selected } : null}
+        serviceId={selected}
       />
     </section>
   )

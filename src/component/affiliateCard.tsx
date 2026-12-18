@@ -1,12 +1,17 @@
 "use client";
 
 import type { AffiliateProduct } from "../types/fashion";
+import { useLanguage } from "../lib/languageContext";
+import { firstImageUrl, useAllSiteImages } from "../lib/siteImages";
 
 export default function AffiliateCard({
     product,
 }: {
     product: AffiliateProduct;
 }) {
+    const { t } = useLanguage();
+    const photos = useAllSiteImages();
+    const tags: Record<string, string> = t.shop.tags;
     return (
         <a
             href={product.affiliateUrl}
@@ -19,7 +24,7 @@ export default function AffiliateCard({
             <div className="relative h-52 overflow-hidden">
 
                 <img
-                    src={product.image}
+                    src={firstImageUrl(photos, `product:${product.id}`, product.image)}
                     alt={product.name}
                     className="w-full h-full object-cover transition duration-700 group-hover:scale-110"
                 />
@@ -29,13 +34,13 @@ export default function AffiliateCard({
 
                 {/* TAG BADGE */}
                 {product.tag && (
-                    <div className="absolute top-3 left-3 px-2 py-1 text-[10px] rounded-full bg-black/60 text-white">
-                        {product.tag}
+                    <div className="absolute top-3 left-3 px-2 py-1 text-xs rounded-full bg-black/60 text-white">
+                        {tags[product.tag] ?? product.tag}
                     </div>
                 )}
 
                 {/* PLATFORM BADGE */}
-                <div className="absolute top-3 right-3 px-2 py-1 text-[10px] rounded-full bg-white/10 text-white uppercase">
+                <div className="absolute top-3 right-3 px-2 py-1 text-xs rounded-full bg-white/10 text-white uppercase">
                     {product.platform}
                 </div>
             </div>
@@ -63,7 +68,7 @@ export default function AffiliateCard({
 
                 {/* CTA */}
                 <div className="mt-4 text-xs text-purple-300 group-hover:text-purple-200 transition">
-                    View Product →
+                    {t.shop.view}
                 </div>
             </div>
         </a>

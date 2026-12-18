@@ -1,20 +1,19 @@
-import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { mockAffiliateProducts, mockFashionServices } from '../mocks/mockFashion'
 import AffiliateCard from '../component/affiliateCard'
-import ParticleBg from '../component/ParticleBg'
-import { useLocation } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { bookableName, useLanguage } from '../lib/languageContext'
 
 export default function ShopPage() {
-  const { search } = useLocation()
-  const params     = new URLSearchParams(search)
-  const preService = params.get('service') ?? 'all'
-
-  const [filter, setFilter] = useState(preService)
+  const { t } = useLanguage()
+  // The filter lives in the URL so links like /shop?service=makeup work from any page, including this one.
+  const [params, setParams] = useSearchParams()
+  const filter = params.get('service') ?? 'all'
+  const setFilter = (id: string) => setParams(id === 'all' ? {} : { service: id }, { replace: true })
 
   const categories = [
-    { id: 'all', name: 'All Products' },
-    ...mockFashionServices.map(s => ({ id: s.id, name: s.name })),
+    { id: 'all', name: t.shop.all },
+    ...mockFashionServices.map(s => ({ id: s.id, name: bookableName(t, s.id) })),
   ]
 
   const products = filter === 'all'
@@ -24,7 +23,6 @@ export default function ShopPage() {
   return (
     <section className="min-h-screen bg-[#0c0000] text-white py-16 relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#4c1d95,transparent_65%)] opacity-25" />
-      <ParticleBg opacity={0.4} />
 
       <div className="relative max-w-7xl mx-auto px-5">
         <motion.div
@@ -32,10 +30,10 @@ export default function ShopPage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-10"
         >
-          <p className="text-[10px] tracking-[0.35em] uppercase text-[#d4af37] mb-2">Affiliate Products</p>
-          <h1 className="text-3xl md:text-5xl font-extrabold font-serif">Shop Our Picks</h1>
+          <p className="eyebrow mb-2">{t.shop.eyebrow}</p>
+          <h1 className="text-3xl md:text-5xl font-extrabold font-serif">{t.shop.title}</h1>
           <p className="text-gray-400 mt-3 text-sm max-w-sm mx-auto">
-            Professional tools and products trusted by our stylists.
+            {t.shop.subtitle}
           </p>
         </motion.div>
 
@@ -45,7 +43,7 @@ export default function ShopPage() {
             <button
               key={cat.id}
               onClick={() => setFilter(cat.id)}
-              className={`shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 active:scale-95
+              className={`shrink-0 min-h-11 px-4 rounded-xl text-sm font-medium transition-all duration-200 active:scale-95
                 ${filter === cat.id
                   ? 'bg-gradient-to-r from-purple-600 to-[#d4af37] text-black font-semibold shadow-md'
                   : 'bg-white/8 text-white/70 hover:bg-white/14 hover:text-white border border-white/8 hover:border-white/18'
@@ -57,9 +55,9 @@ export default function ShopPage() {
         </div>
 
         {products.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">
+          <div className="text-center py-14 md:py-20 text-gray-400">
             <p className="text-4xl mb-3">🛍️</p>
-            <p>No products found for this category yet.</p>
+            <p>{t.shop.empty}</p>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -77,8 +75,8 @@ export default function ShopPage() {
         )}
 
         {/* Disclaimer */}
-        <p className="text-center text-[10px] text-gray-600 mt-10 max-w-sm mx-auto">
-          Some links are affiliate links. We may earn a small commission at no extra cost to you.
+        <p className="text-center text-xs text-gray-400 mt-10 max-w-sm mx-auto">
+          {t.shop.disclaimer}
         </p>
       </div>
     </section>
